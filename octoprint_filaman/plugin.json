@@ -1,0 +1,108 @@
+{
+  "icon": "icon.svg",
+  "plugin_key": "octoprint_filaman",
+  "name": "OctoPrint FilaMan",
+  "driver_key": "octoprint_filaman",
+  "plugin_type": "driver",
+  "version": "0.1.0",
+  "description": "Shows OctoPrint's tools and their loaded spools in FilaMan's slot view and assigns spools to tools. Requires the OctoPrint plugin \"FilaMan\" (install: OctoPrint Plugin Manager > Get More > ...from URL > https://github.com/Fire-Devils/filaman-octoprint-plugin/archive/main.zip, then enter the FilaMan address and key in its settings). The OctoPrint plugin books consumption and moves spools; this driver never does. See the README.",
+  "author": "FilaMan",
+  "homepage": "https://www.filaman.app",
+  "license": "AGPL-3.0-or-later",
+  "dependencies": [
+    "aiohttp>=3.9.0,<4"
+  ],
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "octoprint_url": {
+        "type": "string",
+        "title": "OctoPrint URL",
+        "description": "Base URL of OctoPrint, e.g. http://192.168.1.30 (include the port or a /prefix if you use one). Do not put credentials into the URL.",
+        "x-i18n": {
+          "de": {
+            "title": "OctoPrint-URL",
+            "description": "Basis-URL von OctoPrint, z. B. http://192.168.1.30 (Port oder /Prefix angeben, falls verwendet). Keine Zugangsdaten in der URL angeben."
+          },
+          "fr": {
+            "title": "URL d’OctoPrint",
+            "description": "URL de base d’OctoPrint, p. ex. http://192.168.1.30 (indiquez le port ou un /préfixe si nécessaire). Ne mettez pas d’identifiants dans l’URL."
+          }
+        }
+      },
+      "api_key": {
+        "type": "string",
+        "title": "OctoPrint API Key",
+        "description": "OctoPrint application key or user API key. The user needs the Status permission (read tools) and the \"Manage FilaMan\" permission (assign spools from FilaMan).",
+        "x-i18n": {
+          "de": {
+            "title": "OctoPrint-API-Schlüssel",
+            "description": "OctoPrint-Application-Key oder API-Schlüssel eines Benutzers. Der Benutzer braucht die Berechtigung Status (Werkzeuge lesen) und \"Manage FilaMan\" (Spulen aus FilaMan zuweisen)."
+          },
+          "fr": {
+            "title": "Clé API OctoPrint",
+            "description": "Clé d’application OctoPrint ou clé API d’un utilisateur. L’utilisateur a besoin de la permission Status (lire les outils) et « Manage FilaMan » (attribuer des bobines depuis FilaMan)."
+          }
+        }
+      },
+      "verify_tls": {
+        "type": "boolean",
+        "title": "Verify TLS certificate",
+        "description": "Verify the HTTPS certificate of OctoPrint. Switch off only for self-signed certificates.",
+        "default": true,
+        "x-i18n": {
+          "de": {
+            "title": "TLS-Zertifikat prüfen",
+            "description": "HTTPS-Zertifikat von OctoPrint prüfen. Nur bei selbstsignierten Zertifikaten ausschalten."
+          },
+          "fr": {
+            "title": "Vérifier le certificat TLS",
+            "description": "Vérifier le certificat HTTPS d’OctoPrint. À désactiver uniquement pour les certificats auto-signés."
+          }
+        }
+      },
+      "poll_interval_seconds": {
+        "type": "integer",
+        "title": "Poll Interval (seconds)",
+        "description": "How often the tools and loaded spools are read from OctoPrint.",
+        "default": 10,
+        "minimum": 3,
+        "maximum": 300,
+        "x-i18n": {
+          "de": {
+            "title": "Abfrageintervall (Sekunden)",
+            "description": "Wie oft Werkzeuge und geladene Spulen aus OctoPrint gelesen werden."
+          },
+          "fr": {
+            "title": "Intervalle d’interrogation (secondes)",
+            "description": "Fréquence de lecture des outils et des bobines chargées depuis OctoPrint."
+          }
+        }
+      },
+      "request_timeout_seconds": {
+        "type": "integer",
+        "title": "Request Timeout (seconds)",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 120,
+        "x-i18n": {
+          "de": {
+            "title": "Anfrage-Timeout (Sekunden)"
+          },
+          "fr": {
+            "title": "Délai d’expiration des requêtes (secondes)"
+          }
+        }
+      }
+    },
+    "required": [
+      "octoprint_url"
+    ]
+  },
+  "capabilities": {
+    "has_slots": true,
+    "has_rfid": false,
+    "has_ams": false,
+    "supports_auto_match": false
+  }
+}
