@@ -1,0 +1,76 @@
+name: Release
+
+# Builds the installable FilaMan plugin ZIP and publishes it as a GitHub release
+# when the version in octoprint_filaman/plugin.json changes on main. The FilaMan
+# plugin catalog (Fire-Devils/filaman-system, plugin-catalog/catalog-v1.json)
+# points to the release asset by github_release_url and sha256.
+on:
+  push:
+    branches: [main]
+    paths:
+      - octoprint_filaman/plugin.json
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run tests
+        run: |
+          set -euo pipefail
+          # The driver only needs FilaMan's BaseDriver (stdlib only), not the whole backend.
+          mkdir -p "$RUNNER_TEMP/fm/app/plugins"
+          touch "$RUNNER_TEMP/fm/app/__init__.py" "$RUNNER_TEMP/fm/app/plugins/__init__.py"
+          curl -fsSL https://raw.githubusercontent.com/Fire-Devils/filaman-system/main/backend/app/plugins/base.py \
+            -o "$RUNNER_TEMP/fm/app/plugins/base.py"
+          python -m pip install --quiet "aiohttp>=3.9,<4" pytest pytest-asyncio
+          PYTHONPATH="$GITHUB_WORKSPACE:$RUNNER_TEMP/fm" python -m pytest -o asyncio_mode=auto tests -q
+
+      - name: Read version
+        id: meta
+        run: |
+          set -euo pipefail
+          VERSION=$(python -c "import json; print(json.load(open('octoprint_filaman/plugin.json'))['version'])")
+          KEY=$(python -c "import json; print(json.load(open('octoprint_filaman/plugin.json'))['plugin_key'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "zip=${KEY}-${VERSION}.zip" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release v$VERSION already exists, nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Build ZIP
+        if: steps.meta.outputs.exists == 'false'
+        run: |
+          set -euo pipefail
+          find octoprint_filaman -name '__pycache__' -prune -exec rm -rf {} +
+          zip -r -X "${{ steps.meta.outputs.zip }}" octoprint_filaman -x '*.pyc'
+          sha256sum "${{ steps.meta.outputs.zip }}" | tee SHA256SUMS
+
+      - name: Publish release
+        if: steps.meta.outputs.exists == 'false'
+        run: |
+          set -euo pipefail
+          SHA=$(cut -d' ' -f1 SHA256SUMS)
+          gh release create "v${{ steps.meta.outputs.version }}" "${{ steps.meta.outputs.zip }}" \
+            --target "$GITHUB_SHA" \
+            --title "OctoPrint FilaMan ${{ steps.meta.outputs.version }}" \
+            --notes "Install in FilaMan: Admin > Plugins > Browse Plugins, or upload \`${{ steps.meta.outputs.zip }}\`. Requires the OctoPrint plugin \"FilaMan\" (see README).
+
+          SHA-256: \`$SHA\`"
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -38,7 +38,7 @@ Der Treiber spricht nur mit dem **OctoPrint-Plugin „FilaMan“** (Repository `
 
 **d) Treiber in FilaMan installieren und Drucker anlegen**
 
-1. In FilaMan den Treiber „OctoPrint FilaMan“ installieren (Plugin-Verwaltung).
+1. In FilaMan unter *Admin* → *Plugins* → *Browse Plugins* den Treiber „OctoPrint FilaMan“ installieren. Alternativ das ZIP aus den [GitHub-Releases](https://github.com/Fire-Devils/FilaMan-OctoPrint-Driver/releases) über *Upload ZIP* hochladen.
 2. Einen Drucker mit dem Treiber „OctoPrint FilaMan“ anlegen.
 3. **OctoPrint-URL** (z. B. `http://192.168.1.30`) und den **OctoPrint-API-Schlüssel** eintragen. Optional: TLS-Prüfung, Abfrageintervall (Standard 10 s), Timeout (Standard 10 s).
 
@@ -109,7 +109,7 @@ The driver only talks to the **OctoPrint plugin "FilaMan"** (repository `filaman
 
 **d) Install the driver in FilaMan and add a printer**
 
-1. In FilaMan install the driver "OctoPrint FilaMan" (plugin management).
+1. In FilaMan open *Admin* → *Plugins* → *Browse Plugins* and install "OctoPrint FilaMan". Or upload the ZIP from the [GitHub releases](https://github.com/Fire-Devils/FilaMan-OctoPrint-Driver/releases) with *Upload ZIP*.
 2. Add a printer with the driver "OctoPrint FilaMan".
 3. Enter the **OctoPrint URL** (e.g. `http://192.168.1.30`) and the **OctoPrint API key**. Optional: TLS verification, poll interval (default 10 s), timeout (default 10 s).
 
