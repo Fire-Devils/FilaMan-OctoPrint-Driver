@@ -13,13 +13,18 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  test:
+    # Runs third-party code (pip packages, tests) with a read-only token.
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -36,12 +41,23 @@ jobs:
           python -m pip install --quiet "aiohttp>=3.9,<4" pytest pytest-asyncio
           PYTHONPATH="$GITHUB_WORKSPACE:$RUNNER_TEMP/fm" python -m pytest -o asyncio_mode=auto tests -q
 
+  release:
+    # Only shell, zip and gh run here; this job alone may write releases.
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - name: Read version
         id: meta
         run: |
           set -euo pipefail
-          VERSION=$(python -c "import json; print(json.load(open('octoprint_filaman/plugin.json'))['version'])")
-          KEY=$(python -c "import json; print(json.load(open('octoprint_filaman/plugin.json'))['plugin_key'])")
+          VERSION=$(python3 -c "import json; print(json.load(open('octoprint_filaman/plugin.json'))['version'])")
+          KEY=$(python3 -c "import json; print(json.load(open('octoprint_filaman/plugin.json'))['plugin_key'])")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "zip=${KEY}-${VERSION}.zip" >> "$GITHUB_OUTPUT"
           if gh release view "v$VERSION" >/dev/null 2>&1; then
